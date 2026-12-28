@@ -105,6 +105,9 @@ class GenerateAltText extends AbstractJob
                     $title, $description, (string) $draft['rejected_text'], (string) $draft['note']
                 ), $image, $mime);
                 $decorative = Prompt::isDecorative($result['text']);
+                if (!$decorative) {
+                    $result = $this->fitLength($client, $connection, $system, $result, (int) $all['max_chars']);
+                }
                 $this->batch->saveDraft($draft, $decorative ? '' : $result['text'], $decorative,
                     $result['tokens_in'], $result['tokens_out']);
                 $failedInARow = 0;
@@ -165,6 +168,30 @@ class GenerateAltText extends AbstractJob
             }
         }
         $this->batch->complete($this->runId);
+    }
+
+    /**
+     * Ask once, without the image, for a shorter version of a draft that is
+     * over the limit. It is never cut, and a failure keeps the first draft: if
+     * a usage limit caused it, the next image pauses the run.
+     */
+    private function fitLength(Client $client, array $connection, string $system, array $result, int $maxChars): array
+    {
+        if (mb_strlen($result['text']) <= $maxChars) {
+            return $result;
+        }
+        try {
+            $shorter = $client->describe($connection, $system, Prompt::shorten($result['text'], $maxChars), null);
+        } catch (ProviderException $e) {
+            $this->logger->warn('Express Alt Text, could not shorten a draft: ' . $e->getMessage());
+            return $result;
+        }
+        $result['tokens_in'] += $shorter['tokens_in'];
+        $result['tokens_out'] += $shorter['tokens_out'];
+        if (mb_strlen($shorter['text']) < mb_strlen($result['text']) && !Prompt::isDecorative($shorter['text'])) {
+            $result['text'] = $shorter['text'];
+        }
+        return $result;
     }
 
     /**

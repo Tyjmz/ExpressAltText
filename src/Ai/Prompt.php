@@ -22,7 +22,7 @@ class Prompt
                 . 'Weak: "Two people hugging in front of a construction site". '
                 . 'Better: "A distraught man hugs his daughter in front of their tornado-destroyed house".',
             '- Put the most important information first.',
-            '- Be concise: at most ' . $maxChars . ' characters, in one or two plain sentences.',
+            '- Be concise: one or two plain sentences, ' . self::lengthRule($maxChars) . '.',
             '- Do not start with "image of", "picture of" or "photo of". Name the medium only when it '
                 . 'matters, such as an oil painting, a map or a handwritten letter.',
             '- If the image contains short text that matters, quote it exactly. For a full page of text, '
@@ -44,6 +44,23 @@ class Prompt
             . 'purely decorative, such as a divider or a background texture, reply with the single word '
             . self::DECORATIVE . '.';
         return implode("\n", $rules);
+    }
+
+    /**
+     * Models count characters badly and tend to overshoot, so ask for a bit
+     * less than the real limit and give the length in words as well.
+     */
+    private static function lengthRule(int $maxChars): string
+    {
+        $target = (int) floor($maxChars * 0.85);
+        return 'no more than ' . $target . ' characters (about ' . max(5, (int) floor($target / 6.5)) . ' words)';
+    }
+
+    /** Text-only follow-up for a draft that is still over the limit. */
+    public static function shorten(string $text, int $maxChars): string
+    {
+        return "Shorten this alt text to one or two complete sentences, " . self::lengthRule($maxChars) . '. '
+            . "Keep the most important information first, keep the same language, and add nothing new.\n\n" . $text;
     }
 
     public static function user(string $title, string $description, string $rejected, string $note): string

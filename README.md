@@ -1,4 +1,4 @@
-# ExpressAltText v1.2.0 — development release
+# ExpressAltText v1.2.1 — development release
 
 **Author / Maintainer:** Tyler M. James  
 **Affiliation:** Software engineering student, Cal Poly Humboldt Library Innovations Hub  
@@ -40,6 +40,8 @@ Keys typed on the settings page are stored unencrypted in the Omeka S database. 
 
 Approving saves the native alt text and marks the image as human reviewed. If someone changed the alt text in the meantime, you are shown the newer text first.
 
+The AI is asked to stay a little under the length in AI settings. If a draft is still too long, the job asks once for a shorter version, without sending the image again. Text is never cut off, so a rare draft can still be over. The page marks those.
+
 ### When a limit is reached
 
 The run pauses, keeps its place and shows the reason. Short waits are handled automatically. For a daily or monthly limit, the run continues when any of these happens after the limit resets:
@@ -60,7 +62,7 @@ Back up the database, replace the files, then open **Admin → Modules** and pre
 
 ### Testing status
 
-Tested on a new Omeka S 4.2.1 site with PHP 8.3 and MariaDB 10.11, against a **simulated** AI server: upgrade from 1.1.16, runs, every kind of pause, recovery after a crashed job, review, sending back, and access by role. **Not yet tested with real OpenAI, Claude, Gemini or Ollama services**, with remote file storage, or with a screen reader. `php test/run.php` checks the error handling and text cleanup without Omeka S.
+Tested on a new Omeka S 4.2.1 site with PHP 8.3 and MariaDB 10.11, against a **simulated** AI server: upgrade from 1.1.16, runs, every kind of pause, recovery after a crashed job, review, sending back, and access by role. A first run of 10 images with real Gemini also worked. **Not yet tested with real OpenAI, Claude or Ollama services**, with remote file storage, or with a screen reader. `php test/run.php` checks the error handling and text cleanup without Omeka S.
 
 ## v1.1.12 — Save and refresh reliability (October 19, 2026)
 

@@ -2,7 +2,7 @@
 namespace ExpressAltText\Ai;
 
 /**
- * Sends one image to a provider and returns its text.
+ * Sends one image, or a short text request, to a provider and returns its text.
  *
  * Plain HTTP through Omeka's own client, so the module has no Composer
  * dependencies. OpenAI, Gemini and local servers share one request format.
@@ -28,10 +28,11 @@ class Client
 
     /**
      * @param array $config provider, model, key, base_url
+     * @param string|null $image Image bytes, or null for a text-only request
      * @return array{text: string, tokens_in: int, tokens_out: int}
      * @throws ProviderException
      */
-    public function describe(array $config, string $system, string $user, string $image, string $mime): array
+    public function describe(array $config, string $system, string $user, ?string $image, string $mime = ''): array
     {
         $claude = $config['provider'] === 'anthropic';
         $base = self::ENDPOINTS[$config['provider']] ?? $config['base_url'];
@@ -59,7 +60,7 @@ class Client
             'model' => $model,
             'max_tokens' => self::MAX_TOKENS,
             'system' => $system,
-            'messages' => [['role' => 'user', 'content' => [
+            'messages' => [['role' => 'user', 'content' => $image === null ? $user : [
                 ['type' => 'image', 'source' => [
                     'type' => 'base64', 'media_type' => $mime, 'data' => base64_encode($image),
                 ]],
@@ -81,7 +82,7 @@ class Client
             ($provider === 'openai' ? 'max_completion_tokens' : 'max_tokens') => self::MAX_TOKENS,
             'messages' => [
                 ['role' => 'system', 'content' => $system],
-                ['role' => 'user', 'content' => [
+                ['role' => 'user', 'content' => $image === null ? $user : [
                     ['type' => 'text', 'text' => $user],
                     ['type' => 'image_url', 'image_url' => [
                         'url' => 'data:' . $mime . ';base64,' . base64_encode($image),

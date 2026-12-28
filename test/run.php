@@ -50,6 +50,7 @@ $check('two quoted signs kept', Prompt::clean('"Open" sign beside one saying "Cl
 $check('reasoning removed', Prompt::clean("<think>hmm\nmap</think>A map."), 'A map.');
 $check('decorative', Prompt::isDecorative('Decorative.'), true);
 $check('not decorative', Prompt::isDecorative('Decorative plate with birds'), false);
+$check('length has a margin', strpos(Prompt::system('English', 125), 'no more than 106 characters (about 16 words)') !== false, true);
 
 echo $failed ? "$failed failed\n" : "All passed\n";
 exit($failed ? 1 : 0);
