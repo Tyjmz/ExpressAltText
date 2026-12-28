@@ -25,22 +25,22 @@ In Omeka S on its own, changing one image's alt text can mean following five or 
 
 ## How much time could it save?
 
-In our first real test, Gemini wrote 10 drafts with no failures, and one person reviewed all 10 in **under 2 minutes**. That is about 12 seconds per image.
+In our first test on a real collection, one person reviewed 10 Gemini drafts in **under 2 minutes**. That is about 12 seconds per image. After three runs, 60 images on that site have approved alt text, and no image failed.
 
 If writing alt text by hand takes about 2 minutes per image, this is what that pace would mean:
 
 | Images | Writing by hand | Reviewing AI drafts | Staff time saved | AI fees |
 | ---: | ---: | ---: | ---: | ---: |
 | 1,000 | 33 hours | 3 hours | **30 hours** | under $1 |
-| 10,000 | 333 hours | 33 hours | **300 hours** | about $5 to $8 |
+| 10,000 | 333 hours | 33 hours | **300 hours** | about $6 to $9 |
 
-**These are estimates, not promises.** Only the review time was measured, with one person and 10 images. The 2 minutes to write one by hand is an example figure. Images with names, places or handwriting to check will take longer. At 30 seconds per review, 10,000 images would still save about 250 hours.
+**These are estimates, not promises.** Only the review time was measured, with one person and the first 10 images. The 2 minutes to write one by hand is an example figure. Images with names, places or handwriting to check will take longer. At 30 seconds per review, 10,000 images would still save about 250 hours.
 
 To use your own numbers:
 
 > hours saved = images × (seconds to write one − seconds to review one) ÷ 3,600
 
-AI fees are for a paid Gemini 3.5 Flash-Lite key, at about 1,550 tokens per image and [Google's prices](https://aistudio.google.com/docs/pricing) in December 2026. A local model has no fee per image.
+AI fees are for a paid Gemini 3.5 Flash-Lite key, at about 1,800 tokens per image and [Google's prices](https://aistudio.google.com/docs/pricing) in December 2026. Drafts you send back are written again, which adds to the cost. A local model has no fee per image.
 
 **Timed it on your own collection?** [Please tell us](https://github.com/Tyjmz/ExpressAltText/issues/new?title=Our%20time%20per%20image). Real numbers from more institutions will make this table better.
 
@@ -93,7 +93,7 @@ That is all you need to edit alt text by hand. The AI is off until you set it up
 | Provider | Cost | What you need | Tested with the real service? |
 | --- | --- | --- | --- |
 | Local model (Ollama, LM Studio or similar) | Free | A model that reads images, on a machine your Omeka S server can reach | Not yet |
-| Gemini | Free daily allowance, or paid | A [Google AI Studio key](https://aistudio.google.com/apikey) | Yes, in two small runs |
+| Gemini | Free daily allowance, or paid | A [Google AI Studio key](https://aistudio.google.com/apikey) | Yes, three runs of 10 to 50 images |
 | ChatGPT | Paid | An OpenAI API key, billed separately from a ChatGPT plan | Not yet |
 | Claude | Paid | An Anthropic API key, billed separately from a Claude plan | Not yet |
 
@@ -156,7 +156,7 @@ If the account is out of credit or the key is wrong, fix that first, then press 
 
 The instructions draw on [W3C's image tips](https://www.w3.org/WAI/tutorials/images/tips/) and [this guide to good and bad alt text](https://www.wcag.com/blog/good-alt-text-bad-alt-text-making-your-content-perceivable/). The AI is asked to be concise, open with the subject instead of the medium and avoid guessing names, places or dates. You can set the language and length, and add your own house rules.
 
-AI still makes mistakes, which is why every draft waits for a person. Text is never cut off, so a draft can sometimes run over your length setting. The page marks those.
+AI still makes mistakes, which is why every draft waits for a person. In our own test, one draft described feathers that were not in the picture, and the reviewer fixed it before approving. Text is never cut off, so a draft can sometimes run over your length setting. The page marks those.
 
 </details>
 
