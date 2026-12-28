@@ -52,5 +52,17 @@ $check('decorative', Prompt::isDecorative('Decorative.'), true);
 $check('not decorative', Prompt::isDecorative('Decorative plate with birds'), false);
 $check('length has a margin', strpos(Prompt::system('English', 125), 'no more than 106 characters (about 16 words)') !== false, true);
 
+foreach ([
+    'lace shawl II.jpg' => 'lace shawl II', 'hat_15_and_parasol_1.JPG' => 'hat 15 and parasol 1',
+    'IMG_1234.jpg' => '', 'DSC00012.JPG' => '', 'PXL_20240101_123.jpg' => '', 'scan 004 copy.tif' => '',
+    'a3fbe9c0d1e2f3a4b5c6.jpg' => '', '550e8400-e29b-41d4-a716-446655440000.png' => '', '1987.034.002' => '',
+    'https://example.org/files/Lace%20shawl.jpg?x=1' => 'Lace shawl', 'https://example.org/iiif/123/full/0/default.jpg' => '',
+    'St. Mary Church' => 'St. Mary Church', '帽子.jpg' => '帽子', 'élève.jpg' => 'élève', '' => '',
+] as $name => $expected) {
+    $check('image name ' . $name, Prompt::imageName((string) $name), $expected);
+}
+$check('image name sent', strpos(Prompt::user('Fashion plate', '', 'lace shawl', '', ''), 'Image name: lace shawl') !== false, true);
+$check('no name, no hint', strpos(Prompt::user('Fashion plate', '', '', '', ''), 'mage name') === false, true);
+
 echo $failed ? "$failed failed\n" : "All passed\n";
 exit($failed ? 1 : 0);

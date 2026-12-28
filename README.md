@@ -116,7 +116,7 @@ Please leave out API keys and private images, because issues are public.
 <details>
 <summary><strong>Privacy: what gets sent to the AI?</strong></summary>
 
-Nothing, unless you set up a provider and start a run. Then the image goes to the provider you chose, along with the item's title and description unless you turn that off. Private images are skipped unless you include them.
+Nothing, unless you set up a provider and start a run. Then the image goes to the provider you chose, along with the item's title and description and the image's own title or file name, unless you turn that off. Names that say nothing, such as IMG_1234, are left out. Private images are skipped unless you include them.
 
 Google may use images sent on its free tier to improve its products. For sensitive or restricted material, use a local model or check the provider's terms first. With a local model, images go only to the server address you enter.
 
@@ -151,7 +151,7 @@ If the account is out of credit or the key is wrong, fix that first, then press 
 <details>
 <summary><strong>How the AI is asked to write</strong></summary>
 
-The instructions draw on [W3C's image tips](https://www.w3.org/WAI/tutorials/images/tips/) and [this guide to good and bad alt text](https://www.wcag.com/blog/good-alt-text-bad-alt-text-making-your-content-perceivable/). The AI is asked to be concise, put the most important information first and avoid guessing names, places or dates. You can set the language and length, and add your own house rules.
+The instructions draw on [W3C's image tips](https://www.w3.org/WAI/tutorials/images/tips/) and [this guide to good and bad alt text](https://www.wcag.com/blog/good-alt-text-bad-alt-text-making-your-content-perceivable/). The AI is asked to be concise, open with the subject instead of the medium and avoid guessing names, places or dates. You can set the language and length, and add your own house rules.
 
 AI still makes mistakes, which is why every draft waits for a person. Text is never cut off, so a draft can sometimes run over your length setting. The page marks those.
 

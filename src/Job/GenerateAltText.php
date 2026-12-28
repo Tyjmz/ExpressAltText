@@ -100,9 +100,9 @@ class GenerateAltText extends AbstractJob
             }
             try {
                 [$image, $mime] = $this->loadImage($draft, !empty($options['use_original']));
-                [$title, $description] = empty($options['use_context']) ? ['', ''] : $this->context($draft);
+                [$title, $description, $imageName] = empty($options['use_context']) ? ['', '', ''] : $this->context($draft);
                 $result = $client->describe($connection, $system, Prompt::user(
-                    $title, $description, (string) $draft['rejected_text'], (string) $draft['note']
+                    $title, $description, $imageName, (string) $draft['rejected_text'], (string) $draft['note']
                 ), $image, $mime);
                 $decorative = Prompt::isDecorative($result['text']);
                 if (!$decorative) {
@@ -250,17 +250,21 @@ class GenerateAltText extends AbstractJob
         return [$image, $mime];
     }
 
-    /** The item's title and description, shortened. */
+    /** The item's title and description, shortened, and the image's own name. */
     private function context(array $draft): array
     {
         try {
-            $item = $this->getServiceLocator()->get('Omeka\ApiManager')->read('items', $draft['item_id'])->getContent();
+            $api = $this->getServiceLocator()->get('Omeka\ApiManager');
+            $item = $api->read('items', $draft['item_id'])->getContent();
+            $media = $api->read('media', $draft['media_id'])->getContent();
             return [
                 mb_substr(trim((string) $item->displayTitle('')), 0, 300),
                 mb_substr(trim(strip_tags((string) $item->displayDescription(''))), 0, 1000),
+                // The media title, or the file name when there is none.
+                Prompt::imageName((string) $media->displayTitle('')),
             ];
         } catch (\Throwable $e) {
-            return ['', ''];
+            return ['', '', ''];
         }
     }
 

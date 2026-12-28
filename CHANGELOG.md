@@ -2,6 +2,11 @@
 
 Detailed notes for versions before 1.2.0 are in this repository's history, in earlier copies of `README.md`.
 
+## 1.2.2 (December 2026)
+
+- The AI now also gets the image's own title or file name, under the same "Also send" choice as the item's title and description. Names that say nothing, such as IMG_1234, are left out.
+- Drafts are asked to open with the subject and to name the medium only when it matters.
+
 ## 1.2.1 (December 2026)
 
 - AI drafts stay within the length setting more reliably. The AI aims a little shorter and is asked once to shorten a draft that is still too long. Text is never cut off.
