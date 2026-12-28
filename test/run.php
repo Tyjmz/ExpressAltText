@@ -63,6 +63,7 @@ foreach ([
 }
 $check('image name sent', strpos(Prompt::user('Fashion plate', '', 'lace shawl', '', ''), 'Image name: lace shawl') !== false, true);
 $check('no name, no hint', strpos(Prompt::user('Fashion plate', '', '', '', ''), 'mage name') === false, true);
+$check('sent back as not decorative', strpos(Prompt::user('', '', '', Prompt::DECORATIVE, ''), 'not decorative') !== false, true);
 
 echo $failed ? "$failed failed\n" : "All passed\n";
 exit($failed ? 1 : 0);

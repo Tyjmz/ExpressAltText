@@ -101,8 +101,10 @@ class GenerateAltText extends AbstractJob
             try {
                 [$image, $mime] = $this->loadImage($draft, !empty($options['use_original']));
                 [$title, $description, $imageName] = empty($options['use_context']) ? ['', '', ''] : $this->context($draft);
+                // Sent back with empty text: the reviewer disagreed that it is decorative.
+                $rejected = $draft['rejected_text'] === '' ? Prompt::DECORATIVE : (string) $draft['rejected_text'];
                 $result = $client->describe($connection, $system, Prompt::user(
-                    $title, $description, $imageName, (string) $draft['rejected_text'], (string) $draft['note']
+                    $title, $description, $imageName, $rejected, (string) $draft['note']
                 ), $image, $mime);
                 $decorative = Prompt::isDecorative($result['text']);
                 if (!$decorative) {

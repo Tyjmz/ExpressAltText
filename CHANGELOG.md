@@ -2,6 +2,10 @@
 
 Detailed notes for versions before 1.2.0 are in this repository's history, in earlier copies of `README.md`.
 
+## 1.3.1 (December 2026)
+
+- The AI is told that collection images are almost never decorative. If you send back an image it called decorative, it is told to describe it.
+
 ## 1.3.0 (December 2026)
 
 - Decide for all drafts at once: approve all, send all back with one note, or discard all, across every page. You confirm the number first, and to approve you confirm that you checked the drafts.

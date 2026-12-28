@@ -46,9 +46,11 @@ class Prompt
             $rules[] = trim($houseRules);
         }
         $rules[] = '';
-        $rules[] = 'Reply with the alt text only: no quotation marks, label or explanation. If the image is '
-            . 'purely decorative, such as a divider or a background texture, reply with the single word '
-            . self::DECORATIVE . '.';
+        $rules[] = 'Reply with the alt text only: no quotation marks, label or explanation. Images in a '
+            . 'collection are almost never decorative. Photographs, artworks, objects and scanned pages always '
+            . 'need a description, even when they are plain, unclear, sideways or partly blank. Only for a web '
+            . 'design element with no content, such as a divider line or an empty background, reply with the '
+            . 'single word ' . self::DECORATIVE . '. If you are in doubt, describe the image.';
         return implode("\n", $rules);
     }
 
@@ -119,7 +121,9 @@ class Prompt
             $parts[] = 'The image name may say what this image is meant to show. If you can see that subject, '
                 . 'include it. Ignore numbers and codes in the name, and trust the image if the two disagree.';
         }
-        if ($rejected !== '') {
+        if ($rejected === self::DECORATIVE) {
+            $parts[] = 'A reviewer has checked that this image is not decorative. Describe what it shows.';
+        } elseif ($rejected !== '') {
             $parts[] = "A reviewer rejected this earlier alt text:\n" . $rejected;
         }
         if ($note !== '') {
