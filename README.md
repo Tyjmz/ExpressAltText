@@ -10,7 +10,7 @@ It is free, open source, and made for libraries, archives and museums.
 
 <!-- The pictures use full addresses because omeka.org also shows this README. To replace one, commit the new picture, then put that commit's ID in its address here. -->
 
-![Three AI drafts waiting for review, each beside its image. Two are marked Approve. The third is marked Send back, with the note "Mention the dog in the foreground".](https://raw.githubusercontent.com/Tyjmz/ExpressAltText/bf41dc39d01ba860093663dd9ff203c23aa4278c/docs/images/review.jpg)
+![The review page, with buttons to mark every draft at once and three AI drafts beside their images. Two are marked Approve. The third is marked Send back, with the note "Mention the dog in the foreground".](https://raw.githubusercontent.com/Tyjmz/ExpressAltText/45f7807c13ef9292c1cca785d2866b11b929ea06/docs/images/review.jpg)
 
 ## Why use it?
 
@@ -19,6 +19,7 @@ In Omeka S on its own, changing one image's alt text can mean following five or 
 - **Everything on one page.** Browse, search, edit and save many images together.
 - **See your progress.** Know how many images are empty, written and reviewed.
 - **Optional AI drafts.** Use a free local model, Gemini, ChatGPT or Claude.
+- **Quick to review.** Check drafts one by one, or mark a whole page at once and change the few that need it.
 - **You stay in charge.** No draft reaches your site until a person approves it.
 - **Works with small budgets.** When a usage limit is reached, the run pauses, keeps its place and carries on later.
 
@@ -28,12 +29,12 @@ In our first real test, Gemini wrote 10 drafts with no failures, and one person 
 
 If writing alt text by hand takes about 2 minutes per image, this is what that pace would mean:
 
-| Images | Writing by hand | Reviewing AI drafts | Staff time saved | Labor saved at $20 an hour | AI fees |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 1,000 | 33 hours | 3 hours | **30 hours** | **$600** | under $1 |
-| 10,000 | 333 hours | 33 hours | **300 hours** | **$6,000** | about $5 to $8 |
+| Images | Writing by hand | Reviewing AI drafts | Staff time saved | AI fees |
+| ---: | ---: | ---: | ---: | ---: |
+| 1,000 | 33 hours | 3 hours | **30 hours** | under $1 |
+| 10,000 | 333 hours | 33 hours | **300 hours** | about $5 to $8 |
 
-**These are estimates, not promises.** Only the review time was measured, with one person and 10 images. The 2 minutes and the $20 an hour are example figures. Images with names, places or handwriting to check will take longer. At 30 seconds per review, 10,000 images would still save about 250 hours.
+**These are estimates, not promises.** Only the review time was measured, with one person and 10 images. The 2 minutes to write one by hand is an example figure. Images with names, places or handwriting to check will take longer. At 30 seconds per review, 10,000 images would still save about 250 hours.
 
 To use your own numbers:
 
@@ -49,13 +50,13 @@ AI fees are for a paid Gemini 3.5 Flash-Lite key, at about 1,550 tokens per imag
 
 Filter by empty, written or reviewed. Edit as many descriptions as you like, then save them together. If someone later changes a reviewed description, it goes back to "Needs human review".
 
-![The image editor. Cards at the top count 18 images: 10 with empty alt text, 8 with alt text, 11 needing review and 7 reviewed. Below, each image has an alt text box and a "Mark as human reviewed" checkbox.](https://raw.githubusercontent.com/Tyjmz/ExpressAltText/bf41dc39d01ba860093663dd9ff203c23aa4278c/docs/images/editor.jpg)
+![The image editor. Cards at the top count 18 images: 10 with empty alt text, 8 with alt text, 11 needing review and 7 reviewed. Below, each image has an alt text box and a "Mark as human reviewed" checkbox.](https://raw.githubusercontent.com/Tyjmz/ExpressAltText/45f7807c13ef9292c1cca785d2866b11b929ea06/docs/images/editor.jpg)
 
 ### Let AI write the first drafts
 
 Choose which images and how many, then press **Start writing drafts**. You can close the page while it works.
 
-![The "Start a run" form, with choices for images with empty alt text, images sent back or specific media IDs, and a limit of 10 images.](https://raw.githubusercontent.com/Tyjmz/ExpressAltText/bf41dc39d01ba860093663dd9ff203c23aa4278c/docs/images/start.jpg)
+![The "Start a run" form, with choices for images with empty alt text, images sent back or specific media IDs, and a limit of 10 images.](https://raw.githubusercontent.com/Tyjmz/ExpressAltText/45f7807c13ef9292c1cca785d2866b11b929ea06/docs/images/start.jpg)
 
 ### Approve, edit or send back
 
@@ -67,7 +68,7 @@ Reviewing a big batch? Mark every draft on the page with one button, then change
 
 Free and low-cost AI plans have limits. The run stops safely, tells you why and continues later, so your team can get on with other work.
 
-![A paused run showing 8 of 17 images finished, the reason "Usage limit reached", the time it can continue, and buttons to resume or cancel.](https://raw.githubusercontent.com/Tyjmz/ExpressAltText/bf41dc39d01ba860093663dd9ff203c23aa4278c/docs/images/paused.jpg)
+![A paused run showing 8 of 17 images finished, the reason "Usage limit reached", the time it can continue, and buttons to resume or cancel.](https://raw.githubusercontent.com/Tyjmz/ExpressAltText/45f7807c13ef9292c1cca785d2866b11b929ea06/docs/images/paused.jpg)
 
 *The screenshots show a demo site with public domain images from [Smithsonian Open Access](https://www.si.edu/openaccess). The drafts in them were prepared for the demo.*
 
@@ -98,7 +99,7 @@ That is all you need to edit alt text by hand. The AI is off until you set it up
 
 If Google AI Studio is blocked for your work account, ask your IT team to turn it on.
 
-![The AI provider settings, listing a local model marked Free, Gemini marked "Free daily allowance, or paid", and ChatGPT and Claude marked Paid.](https://raw.githubusercontent.com/Tyjmz/ExpressAltText/bf41dc39d01ba860093663dd9ff203c23aa4278c/docs/images/settings.jpg)
+![The AI provider settings, listing a local model marked Free, Gemini marked "Free daily allowance, or paid", and ChatGPT and Claude marked Paid.](https://raw.githubusercontent.com/Tyjmz/ExpressAltText/45f7807c13ef9292c1cca785d2866b11b929ea06/docs/images/settings.jpg)
 
 ## Tell us what you think
 
