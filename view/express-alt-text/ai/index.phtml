@@ -1,0 +1,185 @@
+<?php
+use ExpressAltText\Controller\AiController;
+use ExpressAltText\Service\AiSettings;
+
+$this->headLink()->appendStylesheet($this->assetUrl('css/express.css', 'ExpressAltText'));
+$this->headLink()->appendStylesheet($this->assetUrl('css/express-ai.css', 'ExpressAltText'));
+$this->headScript()->appendFile($this->assetUrl('js/express-ai.js', 'ExpressAltText'), 'text/javascript', ['defer' => 'defer']);
+$this->htmlElement('body')->appendAttribute('class', 'express-alt-text');
+$this->headTitle('AI drafts · Express Alt Text');
+$esc = function ($s) { return htmlspecialchars((string) $s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); };
+$aiUrl = function ($action = null, array $query = []) {
+    return $this->url('express-alt-text-ai', $action ? ['action' => $action] : [], ['query' => $query]);
+};
+$token = '<input type="hidden" name="express_csrf" value="' . $esc($csrf->getHash()) . '">';
+$active = $run && in_array($run['status'], ['running', 'paused'], true);
+$providerLabel = $run ? (AiSettings::PROVIDERS[$run['provider']]['label'] ?? $run['provider']) : '';
+$titles = ['running' => 'Writing drafts', 'paused' => 'Paused', 'completed' => 'Last run finished', 'cancelled' => 'Last run cancelled'];
+?>
+<a class="express-skip-link" href="#express-review">Skip to drafts</a>
+<h1>Express Alt Text</h1>
+<p class="express-back"><a href="<?= $esc($this->url('admin')) ?>">&larr; Back to Omeka S Dashboard</a></p>
+<?= $this->partial('express-alt-text/ai/tabs', ['current' => 'drafts']) ?>
+<p>The AI writes a draft for each image. Nothing changes on your site until you approve a draft here.</p>
+
+<?php if (!$ready): ?>
+<div class="express-panel">
+  <h2>Connect an AI provider</h2>
+  <p>Use a free model on your own server, Gemini's free daily allowance, or a paid ChatGPT, Claude or Gemini key.</p>
+  <p><a class="express-button is-primary" href="<?= $esc($aiUrl('settings')) ?>">Open AI settings</a></p>
+</div>
+<?php endif; ?>
+
+<?php if ($run): ?>
+<section class="express-panel" id="express-run" aria-labelledby="express-run-title"
+  data-status="<?= $esc($run['status']) ?>" data-done="<?= (int) $progress['done'] ?>"
+  data-ready="<?= (int) $progress['ready'] ?>" data-url="<?= $esc($aiUrl('status')) ?>">
+  <h2 id="express-run-title"><span class="express-badge is-<?= $esc($run['status']) ?>"><?= $esc($titles[$run['status']] ?? $run['status']) ?></span></h2>
+  <progress max="<?= max(1, (int) $progress['total']) ?>" value="<?= (int) $progress['done'] ?>" aria-label="Images finished in this run"></progress>
+  <p class="express-run-facts">
+    <strong><span data-field="done"><?= (int) $progress['done'] ?></span> of <?= (int) $progress['total'] ?></strong> images
+    · <span data-field="failed"><?= (int) $progress['failed'] ?></span> failed
+    · <span data-field="tokens"><?= number_format($progress['tokens']) ?></span> tokens used
+    · <?= $esc($providerLabel) ?>, <?= $esc($run['model']) ?>
+  </p>
+  <?php if ($run['status'] === 'paused'): ?>
+  <p class="express-run-reason"><strong>Why it stopped:</strong> <?= $esc($progress['reason']) ?></p>
+  <p><?php if ($progress['resume_at']): ?>
+    It can continue after <time datetime="<?= $esc($progress['resume_at']) ?>"><?= $esc($run['resume_at']) ?> UTC</time>.
+    That happens on its own if a scheduled task is set up, or when someone opens this page. You can also press Resume now.
+  <?php else: ?>Press Resume when you are ready to continue.<?php endif; ?></p>
+  <?php endif; ?>
+  <p class="express-run-reason" data-stalled <?= $progress['stalled'] ? '' : 'hidden' ?>>Nothing has happened yet. Check <a href="<?= $esc($this->url('admin/default', ['controller' => 'job'])) ?>">Omeka's Jobs page</a> for an error, and that background jobs work on this server.</p>
+  <?php if ($active): ?>
+  <form method="post" action="<?= $esc($aiUrl('control')) ?>" class="express-buttons">
+    <?= $token ?>
+    <input type="hidden" name="run_id" value="<?= (int) $run['id'] ?>">
+    <?php if ($run['status'] === 'running'): ?>
+    <button type="submit" name="command" value="pause" class="express-button">Pause</button>
+    <?php else: ?>
+    <button type="submit" name="command" value="resume" class="express-button is-primary">Resume</button>
+    <?php endif; ?>
+    <button type="submit" name="command" value="cancel" class="express-button">Cancel the rest</button>
+  </form>
+  <?php endif; ?>
+</section>
+<?php endif; ?>
+
+<?php if ($ready && !$active): ?>
+<section class="express-panel" aria-labelledby="express-new-run">
+  <h2 id="express-new-run">Start a run</h2>
+  <form method="post" action="<?= $esc($aiUrl('start')) ?>">
+    <?= $token ?>
+    <fieldset class="express-choices">
+      <legend>Which images?</legend>
+      <label><input type="radio" name="scope" value="missing" <?= $ids === '' ? 'checked' : '' ?>> Empty alt text (<?= number_format($missing) ?>), plus anything sent back (<?= number_format($counts['returned']) ?>)</label>
+      <label><input type="radio" name="scope" value="returned"> Only the ones sent back (<?= number_format($counts['returned']) ?>)</label>
+      <label><input type="radio" name="scope" value="ids" <?= $ids !== '' ? 'checked' : '' ?>> These media IDs, even if they have alt text</label>
+      <label class="express-visually-hidden" for="express-ids">Media IDs, separated by commas</label>
+      <input type="text" id="express-ids" name="ids" value="<?= $esc($ids) ?>" placeholder="947, 948, 951">
+    </fieldset>
+    <div class="express-field">
+      <label for="express-limit">How many at most?</label>
+      <select id="express-limit" name="limit">
+        <option value="10">10 (good for a first test)</option>
+        <option value="50">50</option>
+        <option value="250">250</option>
+        <option value="1000">1,000</option>
+        <option value="<?= AiController::MAX_RUN ?>">All (up to <?= number_format(AiController::MAX_RUN) ?>)</option>
+      </select>
+    </div>
+    <details class="express-usage-help">
+      <summary>More options</summary>
+      <div class="express-choices">
+        <label><input type="checkbox" name="use_context" value="1" checked> Also send the item's title and description, so the AI knows the context</label>
+        <label><input type="checkbox" name="use_original" value="1"> Send original files instead of thumbnails. Better for small text and maps, but uses more tokens</label>
+        <label><input type="checkbox" name="include_private" value="1"> Include private images. They are sent to the AI provider</label>
+      </div>
+      <div class="express-field">
+        <label for="express-cap">Pause after this many tokens (0 means no limit)</label>
+        <input type="number" id="express-cap" name="token_cap" min="0" step="1000" value="0">
+      </div>
+    </details>
+    <p class="express-help">Using <?= $esc(AiSettings::PROVIDERS[$ai['provider']]['label']) ?>, <?= $esc($ai['models'][$ai['provider']]) ?>. <a href="<?= $esc($aiUrl('settings')) ?>">Change</a></p>
+    <button type="submit" class="express-button is-primary">Start writing drafts</button>
+  </form>
+</section>
+<?php endif; ?>
+
+<h2 id="express-review" class="express-editor-heading" tabindex="-1">Review drafts</h2>
+<p class="express-notice" id="express-new-drafts" role="status" hidden></p>
+<nav class="express-stats is-four" aria-label="Filter drafts by status">
+<?php foreach (['ready' => 'To review', 'returned' => 'Sent back for next run', 'failed' => 'Failed', 'discarded' => 'Discarded'] as $key => $label): ?>
+  <a class="express-stat-card<?= $filter === $key ? ' is-active' : '' ?>" href="<?= $esc($aiUrl(null, ['show' => $key])) ?>#express-review" <?= $filter === $key ? 'aria-current="page"' : '' ?>>
+    <span><?= $label ?></span> <strong><?= number_format($counts[$key]) ?></strong>
+  </a>
+<?php endforeach; ?>
+</nav>
+
+<?php if (!$cards): ?>
+<p><?= ['ready' => 'No drafts are waiting for you.', 'returned' => 'Nothing has been sent back.', 'failed' => 'No failed images.', 'discarded' => 'No discarded drafts.'][$filter] ?></p>
+<?php else: ?>
+<form method="post" action="<?= $esc($aiUrl('review')) ?>" id="express-review-form">
+<?= $token ?>
+<input type="hidden" name="show" value="<?= $esc($filter) ?>">
+<input type="hidden" name="page" value="<?= (int) $page ?>">
+<div class="express-list">
+<?php foreach ($cards as $card):
+    $draft = $card['draft'];
+    $media = $card['media'];
+    $id = (int) $draft['id'];
+    $mediaId = (int) $draft['media_id'];
+    $thumb = $media->thumbnailUrl('large');
+    $original = $media->originalUrl();
+    $current = (string) $media->altText();
+    $changed = $filter !== 'returned' && $current !== (string) $draft['original_alt'];
+?>
+<article class="express-card express-draft" aria-labelledby="express-title-<?= $id ?>">
+  <div class="express-preview">
+    <?php if ($thumb || $original): ?>
+    <a class="express-image-link" href="<?= $esc($original ?: $thumb) ?>" target="_blank" rel="noopener noreferrer" aria-label="Open full image for media #<?= $mediaId ?> in a new tab"><img src="<?= $esc($thumb ?: $original) ?>" alt="" loading="lazy"></a>
+    <?php else: ?><span class="express-no-preview">No preview available</span><?php endif; ?>
+  </div>
+  <div class="express-content">
+    <h3 id="express-title-<?= $id ?>"><?= $esc($media->displayTitle($media->item()->displayTitle()) ?: 'Untitled image') ?> <small><a href="<?= $esc($media->adminUrl()) ?>" aria-label="Admin page of media #<?= $mediaId ?>">#<?= $mediaId ?></a></small></h3>
+    <?php if ($draft['error']): ?><p class="express-error"><?= $esc($draft['error']) ?></p><?php endif; ?>
+    <?php if ($draft['decorative'] && $filter !== 'returned'): ?><p class="express-notice">The AI thinks this image is only decorative. If you agree, choose Discard to leave the alt text empty. If not, write a description.</p><?php endif; ?>
+    <?php if ($current !== ''): ?><p class="express-current"><strong>Alt text now<?= $changed ? ' (changed after this draft was made)' : '' ?>:</strong> <?= $esc($current) ?></p><?php endif; ?>
+    <?php if ($draft['rejected_text']): ?><p class="express-current"><strong>Earlier draft:</strong> <?= $esc($draft['rejected_text']) ?></p><?php endif; ?>
+    <?php if ($draft['note']): ?><p class="express-current"><strong><?= $filter === 'returned' ? 'Your note for the AI' : 'Your note was' ?>:</strong> <?= $esc($draft['note']) ?></p><?php endif; ?>
+    <?php if ($filter !== 'returned'): ?>
+    <input type="hidden" name="drafts[<?= $id ?>][seen]" value="<?= $esc(AiController::fingerprint($draft)) ?>">
+    <label for="express-text-<?= $id ?>"><?= $filter === 'ready' ? 'AI draft' : 'Alt text' ?></label>
+    <textarea id="express-text-<?= $id ?>" name="drafts[<?= $id ?>][text]" rows="3" maxlength="10000" data-max="<?= (int) $ai['max_chars'] ?>"><?= $esc($draft['draft_text']) ?></textarea>
+    <p class="express-charcount" aria-live="off"></p>
+    <fieldset class="express-decision">
+      <legend class="express-visually-hidden">Decision for media #<?= $mediaId ?></legend>
+      <label><input type="radio" name="drafts[<?= $id ?>][decision]" value="approve"> <span>Approve</span></label>
+      <label><input type="radio" name="drafts[<?= $id ?>][decision]" value="return"> <span><?= $filter === 'ready' ? 'Send back' : 'Try again' ?></span></label>
+      <?php if ($filter !== 'discarded'): ?><label><input type="radio" name="drafts[<?= $id ?>][decision]" value="discard"> <span>Discard</span></label><?php endif; ?>
+      <label><input type="radio" name="drafts[<?= $id ?>][decision]" value="" checked> <span>Decide later</span></label>
+    </fieldset>
+    <div class="express-note">
+      <label for="express-note-<?= $id ?>">What should the AI change? (optional, used when you send it back)</label>
+      <input type="text" id="express-note-<?= $id ?>" name="drafts[<?= $id ?>][note]" maxlength="1000" placeholder="Name the building on the left">
+    </div>
+    <?php endif; ?>
+  </div>
+</article>
+<?php endforeach; ?>
+</div>
+<?php if ($filter !== 'returned'): ?>
+<div class="express-toolbar express-apply">
+  <button type="submit" class="express-button is-primary">Apply decisions</button>
+  <span id="express-summary" role="status"></span>
+</div>
+<?php endif; ?>
+</form>
+<?php if ($pages > 1): ?>
+<nav class="express-pagination" aria-label="Draft pages">
+  <?php if ($page > 1): ?><a href="<?= $esc($aiUrl(null, ['show' => $filter, 'page' => $page - 1])) ?>#express-review">Previous page</a><?php endif; ?>
+  <span>Page <?= (int) $page ?> of <?= (int) $pages ?></span>
+  <?php if ($page < $pages): ?><a href="<?= $esc($aiUrl(null, ['show' => $filter, 'page' => $page + 1])) ?>#express-review">Next page</a><?php endif; ?>
+</nav>
+<?php endif; ?>
+<?php endif; ?>

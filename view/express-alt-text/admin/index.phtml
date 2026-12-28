@@ -1,5 +1,6 @@
 <?php
 $this->headLink()->appendStylesheet($this->assetUrl('css/express.css', 'ExpressAltText'));
+$this->headLink()->appendStylesheet($this->assetUrl('css/express-ai.css', 'ExpressAltText'));
 $this->htmlElement('body')->appendAttribute('class', 'express-alt-text');
 $this->headTitle('Express Alt Text');
 $esc = function ($s) { return htmlspecialchars((string) $s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); };
@@ -10,6 +11,7 @@ $urlFor = function ($p, $f) use ($search) {
 <a class="express-skip-link" href="#express-image-editor">Skip to image editor</a>
 <h1>Express Alt Text</h1>
 <p class="express-back"><a href="<?= $esc($this->url('admin')) ?>" id="express-back-dashboard">&larr; Back to Omeka S Dashboard</a></p>
+<?= $this->partial('express-alt-text/ai/tabs', ['current' => 'editor']) ?>
 <p>Review image media, edit native Omeka S alt text, and save your changes together. Review status is tracked separately from media metadata.</p>
 <div class="express-controls">
 <form method="get" action="<?= $esc($this->url('express-alt-text-dashboard')) ?>" class="express-search" role="search">
@@ -127,6 +129,7 @@ $isReviewed = trim($currentAlt) !== '' && isset($reviewed[(string) $id]);
 <p class="express-media-meta"><span>Original media #<?= $id ?></span><?php if ($mimeType): ?> <span><?= $esc($mimeType) ?></span><?php endif; ?></p>
 <nav class="express-record-links" aria-label="Source and public links for media #<?= $id ?>">
   <a href="<?= $esc($this->url('admin/id', ['controller'=>'media', 'id'=>$id])) ?>">View media's admin page</a>
+  <a href="<?= $esc($this->url('express-alt-text-ai', [], ['query' => ['ids' => $id]])) ?>" aria-label="Draft alt text with AI for media #<?= $id ?>">Draft with AI</a>
   <?php if ($original): ?><a href="<?= $esc($original) ?>" target="_blank" rel="noopener noreferrer" aria-label="View original (opens in a new tab)">View original</a><?php endif; ?>
   <?php foreach ($publicItemLinks as $publicUrl => $siteLabel): ?>
     <?php $publicLinkName = count($publicItemLinks) > 1

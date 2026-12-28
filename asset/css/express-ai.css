@@ -1,0 +1,66 @@
+/* AI drafts and AI settings. Uses the colors of express.css. */
+body.express-alt-text .express-tabs{display:flex;flex-wrap:wrap;gap:.25rem;margin:0 0 1.25rem;border-bottom:1px solid #b9c3cc}
+body.express-alt-text .express-tabs a{padding:.6rem 1rem;color:#263b4d;text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-1px}
+body.express-alt-text .express-tabs a:hover{background:#e7edf2}
+body.express-alt-text .express-tabs a[aria-current]{border-bottom-color:#225b90;color:#174d86;font-weight:600}
+
+body.express-alt-text .express-panel{margin:0 0 1.5rem;padding:1.1rem 1.25rem;border:1px solid #c9d2da;border-radius:6px;background:#f8fafc}
+body.express-alt-text .express-panel h2{margin:0 0 .75rem;font-size:1.2rem}
+body.express-alt-text fieldset.express-panel legend{padding:0 .4rem;font-size:1.1rem;font-weight:700}
+body.express-alt-text .express-panel progress{max-width:none}
+body.express-alt-text .express-run-facts{margin:.5rem 0;font-variant-numeric:tabular-nums}
+body.express-alt-text .express-run-reason{margin:.75rem 0;padding:.6rem .8rem;border-left:4px solid #b36b00;background:#fff8ec;overflow-wrap:anywhere}
+body.express-alt-text .express-badge{display:inline-block;padding:.2rem .7rem;border-radius:1rem;background:#e3e8ed;color:#263b4d;font-size:1rem}
+body.express-alt-text .express-badge.is-running{background:#dcebfb;color:#174d86}
+body.express-alt-text .express-badge.is-paused{background:#ffe9c4;color:#6b4100}
+body.express-alt-text .express-badge.is-completed{background:#dcf0e0;color:#1e5a2b}
+
+body.express-alt-text .express-buttons{display:flex!important;flex-direction:row;justify-content:flex-start!important;flex-wrap:wrap;gap:.6rem;margin:.75rem 0 0;padding:0;background:none}
+body.express-alt-text .express-button{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;width:auto!important;min-height:40px;margin:0;padding:.5rem 1.1rem;border:1px solid #6d7f90;border-radius:4px;background:#fff;color:#263b4d;font-size:.95rem;font-weight:600;line-height:1.2;text-decoration:none;cursor:pointer}
+body.express-alt-text .express-button:hover{background:#e7edf2}
+body.express-alt-text .express-button.is-primary{border-color:#225b90;background:#225b90;color:#fff}
+body.express-alt-text .express-button.is-primary:hover{background:#17466f}
+
+body.express-alt-text .express-choices{margin:0 0 1rem;padding:0;border:0}
+body.express-alt-text .express-choices legend{padding:0;font-weight:700}
+body.express-alt-text .express-choices label:not(.express-visually-hidden),
+body.express-alt-text .express-inline{display:flex;gap:.55rem;align-items:baseline;margin:.45rem 0;font-weight:400;line-height:1.45}
+body.express-alt-text .express-choices input[type="text"]{width:100%;max-width:26rem;margin-left:1.6rem;box-sizing:border-box}
+body.express-alt-text .express-field{margin:0 0 1rem}
+body.express-alt-text .express-field>label:not(.express-inline){display:block;margin:0 0 .3rem;font-weight:700}
+body.express-alt-text .express-field input:not([type="checkbox"]),
+body.express-alt-text .express-field select,
+body.express-alt-text .express-field textarea{width:100%;max-width:34rem;box-sizing:border-box}
+body.express-alt-text .express-panel .express-usage-help{background:#fff}
+
+body.express-alt-text .express-provider{padding:.75rem 0;border-top:1px solid #dde3e8}
+body.express-alt-text .express-provider:first-of-type{border-top:0}
+body.express-alt-text .express-provider-name{display:flex;gap:.55rem;align-items:baseline;font-weight:600}
+body.express-alt-text .express-provider-fields{padding:.25rem 0 0 1.6rem}
+body.express-alt-text.express-js .express-provider:not(:has(input[name="provider"]:checked)) .express-provider-fields{display:none}
+
+body.express-alt-text .express-stats.is-four{grid-template-columns:repeat(4,minmax(0,1fr))}
+body.express-alt-text .express-stats.is-four .express-stat-card{justify-content:space-between}
+body.express-alt-text .express-draft{grid-template-columns:300px minmax(0,1fr)}
+body.express-alt-text .express-draft .express-image-link{max-height:300px}
+body.express-alt-text .express-draft .express-image-link img{max-height:298px}
+body.express-alt-text .express-draft .express-preview img{max-height:298px}
+body.express-alt-text .express-draft h3{margin:0;font-size:1.15rem}
+body.express-alt-text .express-draft.is-approve{border-left:5px solid #276b37;background:#f5fbf6}
+body.express-alt-text .express-draft.is-return{border-left:5px solid #b36b00;background:#fffaf1}
+body.express-alt-text .express-draft.is-discard{border-left:5px solid #6d7f90;background:#f4f5f6}
+body.express-alt-text .express-current{margin:.6rem 0 0;color:#3d4a56;font-size:.92rem;overflow-wrap:anywhere}
+body.express-alt-text .express-draft .express-charcount{margin:.25rem 0 0;font-size:.85rem;color:#505b68}
+body.express-alt-text .express-draft .express-charcount.is-long{color:#8a4b00;font-weight:600}
+body.express-alt-text .express-decision{display:flex;flex-wrap:wrap;gap:.4rem;margin:.75rem 0 0;padding:0;border:0}
+body.express-alt-text .express-decision label{display:inline-flex;gap:.45rem;align-items:center;margin:0;padding:.45rem .8rem;border:1px solid #8b99a6;border-radius:4px;background:#fff;font-weight:600;cursor:pointer}
+body.express-alt-text .express-decision label:has(input:checked){border-color:#225b90;background:#eaf2ff;color:#174d86}
+body.express-alt-text .express-decision input{margin:0}
+body.express-alt-text .express-note{margin-top:.6rem}
+body.express-alt-text .express-note input{width:100%;box-sizing:border-box}
+body.express-alt-text.express-js .express-draft:not(.is-return) .express-note{display:none}
+body.express-alt-text .express-apply{position:sticky;bottom:0;z-index:5;border-top:1px solid #b9c3cc}
+
+@media (max-width:900px){body.express-alt-text .express-draft{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:650px){body.express-alt-text .express-stats.is-four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+body.express-alt-text .express-cost{padding:.1rem .5rem;border-radius:3px;background:#e3e8ed;color:#263b4d;font-size:.82rem;font-weight:400}

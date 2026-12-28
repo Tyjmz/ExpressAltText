@@ -1,4 +1,4 @@
-# ExpressAltText v1.1.16 — development release
+# ExpressAltText v1.2.0 — development release
 
 **Author / Maintainer:** Tyler M. James  
 **Affiliation:** Software engineering student, Cal Poly Humboldt Library Innovations Hub  
@@ -6,6 +6,61 @@
 **Dependencies:** No Common module dependency.
 
 ExpressAltText provides a single scrollable dashboard for reviewing image media and editing Omeka S's **native media alt text**. It uses the Omeka API to save `o:alt_text`, so compatible themes can use that value in public HTML. It is not a replacement for testing rendered pages with assistive technology.
+
+## v1.2.0 — AI drafts (December 28, 2026)
+
+An optional AI can write alt text **drafts** in the background. Nothing changes on your site until a person approves a draft. The image editor works as before, and no AI is contacted unless you set one up.
+
+### Choose a provider
+
+Open **Express Alt Text → AI settings**.
+
+| Choice | Cost | What you need |
+| --- | --- | --- |
+| Local model (Ollama, LM Studio or similar) | Free | A model that reads images, on a machine the Omeka S server can reach |
+| Gemini | Free daily allowance, or paid | A Google AI Studio key. Google may use free-tier images to improve its products |
+| ChatGPT | Paid | An OpenAI API key, billed separately from a ChatGPT plan |
+| Claude | Paid | An Anthropic API key, billed separately from a Claude plan |
+
+"Save and test the connection" sends one small test picture. Model names change often, so the model is a setting.
+
+Keys typed on the settings page are stored unencrypted in the Omeka S database. To keep them out of it, add this to Omeka's `config/local.config.php`:
+
+```php
+'express_alt_text' => [
+    'api_keys' => ['gemini' => 'your-key'], // or openai, anthropic, local
+],
+```
+
+### Run, review, repeat
+
+1. On **AI drafts**, start with a run of 10 images. You can close the page while it works.
+2. For each draft, choose **Approve** (edit it first if needed), **Send back** with a note, **Discard**, or decide later.
+3. Images you send back go first in the next run, together with your note.
+
+Approving saves the native alt text and marks the image as human reviewed. If someone changed the alt text in the meantime, you are shown the newer text first.
+
+### When a limit is reached
+
+The run pauses, keeps its place and shows the reason. Short waits are handled automatically. For a daily or monthly limit, the run continues when any of these happens after the limit resets:
+
+- The [Cron module](https://omeka.org/s/modules/Cron) runs its "Continue paused AI alt text" task.
+- A server cron job runs the included script: `0 * * * * php /path/to/omeka-s/modules/ExpressAltText/data/scripts/resume.php`
+- A Global Administrator opens the AI drafts page or presses **Resume**.
+
+If the account is out of credit or the key is wrong, the run waits for you to fix it and press Resume.
+
+### Privacy
+
+The image is sent to the provider you choose. The item's title and description go with it unless you turn that off. Private images are skipped unless you include them for a run. With a local model, nothing leaves your own machines.
+
+### Upgrading
+
+Back up the database, replace the files, then open **Admin → Modules** and press **Upgrade**. This creates two tables, `express_alt_text_run` and `express_alt_text_draft`. Uninstalling removes both, along with saved AI keys. Background jobs must work on your server (see Omeka's Jobs page).
+
+### Testing status
+
+Tested on a new Omeka S 4.2.1 site with PHP 8.3 and MariaDB 10.11, against a **simulated** AI server: upgrade from 1.1.16, runs, every kind of pause, recovery after a crashed job, review, sending back, and access by role. **Not yet tested with real OpenAI, Claude, Gemini or Ollama services**, with remote file storage, or with a screen reader. `php test/run.php` checks the error handling and text cleanup without Omeka S.
 
 ## v1.1.12 — Save and refresh reliability (October 19, 2026)
 

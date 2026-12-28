@@ -1,0 +1,10 @@
+<?php $tabs = [
+    'editor' => ['Image editor', $this->url('express-alt-text-dashboard')],
+    'drafts' => ['AI drafts', $this->url('express-alt-text-ai')],
+    'settings' => ['AI settings', $this->url('express-alt-text-ai', ['action' => 'settings'])],
+]; ?>
+<nav class="express-tabs" aria-label="Express Alt Text sections">
+<?php foreach ($tabs as $key => [$label, $url]): ?>
+  <a href="<?= $this->escapeHtmlAttr($url) ?>"<?= $key === $current ? ' aria-current="page"' : '' ?>><?= $label ?></a>
+<?php endforeach; ?>
+</nav>

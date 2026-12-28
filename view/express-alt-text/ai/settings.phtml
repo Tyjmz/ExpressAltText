@@ -1,0 +1,79 @@
+<?php
+use ExpressAltText\Service\AiSettings;
+
+$this->headLink()->appendStylesheet($this->assetUrl('css/express.css', 'ExpressAltText'));
+$this->headLink()->appendStylesheet($this->assetUrl('css/express-ai.css', 'ExpressAltText'));
+$this->headScript()->appendFile($this->assetUrl('js/express-ai.js', 'ExpressAltText'), 'text/javascript', ['defer' => 'defer']);
+$this->htmlElement('body')->appendAttribute('class', 'express-alt-text');
+$this->headTitle('AI settings · Express Alt Text');
+$esc = function ($s) { return htmlspecialchars((string) $s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); };
+$help = [
+    'openai' => ['https://platform.openai.com/api-keys', 'Images are sent to OpenAI. The API is billed separately from a ChatGPT plan.'],
+    'anthropic' => ['https://platform.claude.com/settings/keys', 'Images are sent to Anthropic. The API is billed separately from a Claude plan.'],
+    'gemini' => ['https://aistudio.google.com/apikey', 'Images are sent to Google. On the free tier Google may use them to improve its products, so use a paid key or a local model for anything sensitive.'],
+    'local' => [null, 'Images go only to the address below. This server must be able to reach it, so "localhost" means the Omeka S server, not your own computer. Choose a model that can read images.'],
+];
+?>
+<h1>Express Alt Text</h1>
+<p class="express-back"><a href="<?= $esc($this->url('admin')) ?>">&larr; Back to Omeka S Dashboard</a></p>
+<?= $this->partial('express-alt-text/ai/tabs', ['current' => 'settings']) ?>
+<?php if ($test): ?>
+<p class="<?= $test['ok'] ? 'express-notice' : 'express-error' ?>" role="<?= $test['ok'] ? 'status' : 'alert' ?>">Settings saved. <?= $esc($test['message']) ?></p>
+<?php endif; ?>
+<form method="post" action="<?= $esc($this->url('express-alt-text-ai', ['action' => 'settings'])) ?>" id="express-settings" autocomplete="off">
+<input type="hidden" name="express_csrf" value="<?= $esc($csrf->getHash()) ?>">
+<fieldset class="express-panel express-providers">
+  <legend>AI provider</legend>
+  <p class="express-help">When an allowance or limit runs out, the run pauses and keeps its place, so a small or free allowance can still work through a large collection over time.</p>
+  <?php foreach (AiSettings::PROVIDERS as $id => $provider): ?>
+  <div class="express-provider">
+    <label class="express-provider-name"><input type="radio" name="provider" value="<?= $id ?>" <?= $ai['provider'] === $id ? 'checked' : '' ?> required> <?= $esc($provider['label']) ?> <span class="express-cost"><?= $esc($provider['cost']) ?></span></label>
+    <div class="express-provider-fields">
+      <p class="express-help"><?= $esc($help[$id][1]) ?></p>
+      <?php if ($id === 'local'): ?>
+      <div class="express-field">
+        <label for="express-url">Server address</label>
+        <input type="url" id="express-url" name="base_url" value="<?= $esc($ai['base_url']) ?>">
+        <p class="express-help">Ollama uses http://localhost:11434/v1. LM Studio normally uses http://localhost:1234/v1.</p>
+      </div>
+      <?php endif; ?>
+      <div class="express-field">
+        <label for="express-model-<?= $id ?>">Model</label>
+        <input type="text" id="express-model-<?= $id ?>" name="models[<?= $id ?>]" value="<?= $esc($ai['models'][$id]) ?>" maxlength="190">
+      </div>
+      <div class="express-field">
+        <?php if ($inFile[$id]): ?>
+        <p>The API key comes from <code>config/local.config.php</code>.</p>
+        <?php else: ?>
+        <label for="express-key-<?= $id ?>">API key<?= $id === 'local' ? ' (usually not needed)' : '' ?></label>
+        <input type="password" id="express-key-<?= $id ?>" name="keys[<?= $id ?>]" value="" autocomplete="new-password" maxlength="500" placeholder="<?= $ai['keys'][$id] !== '' ? 'A key is saved. Leave empty to keep it' : '' ?>">
+        <?php if ($help[$id][0]): ?><p class="express-help"><a href="<?= $esc($help[$id][0]) ?>" target="_blank" rel="noopener noreferrer">Get a key (opens in a new tab)</a></p><?php endif; ?>
+        <?php if ($ai['keys'][$id] !== ''): ?><label class="express-inline"><input type="checkbox" name="remove_key[<?= $id ?>]" value="1"> Remove the saved key</label><?php endif; ?>
+        <?php endif; ?>
+      </div>
+    </div>
+  </div>
+  <?php endforeach; ?>
+  <p class="express-help">Keys saved here are stored unencrypted in the Omeka S database. To keep them out of the database, set them in <code>config/local.config.php</code>. The module's README shows how.</p>
+</fieldset>
+<fieldset class="express-panel">
+  <legend>Writing style</legend>
+  <div class="express-field">
+    <label for="express-language">Language</label>
+    <input type="text" id="express-language" name="language" value="<?= $esc($ai['language']) ?>" maxlength="60">
+  </div>
+  <div class="express-field">
+    <label for="express-max">Longest alt text, in characters</label>
+    <input type="number" id="express-max" name="max_chars" value="<?= (int) $ai['max_chars'] ?>" min="40" max="1000">
+    <p class="express-help">About 125 is a common guideline. The AI is asked to stay under this, and you can still write more.</p>
+  </div>
+  <div class="express-field">
+    <label for="express-rules">Your own rules (optional)</label>
+    <textarea id="express-rules" name="house_rules" rows="4" maxlength="2000" placeholder="Use the building names from our campus map."><?= $esc($ai['house_rules']) ?></textarea>
+  </div>
+</fieldset>
+<div class="express-buttons">
+  <button type="submit" class="express-button is-primary">Save</button>
+  <button type="submit" name="test" value="1" class="express-button">Save and test the connection</button>
+</div>
+</form>
