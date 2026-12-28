@@ -93,7 +93,7 @@ That is all you need to edit alt text by hand. The AI is off until you set it up
 | Provider | Cost | What you need | Tested with the real service? |
 | --- | --- | --- | --- |
 | Local model (Ollama, LM Studio or similar) | Free | A model that reads images, on a machine your Omeka S server can reach | Not yet |
-| Gemini | Free daily allowance, or paid | A [Google AI Studio key](https://aistudio.google.com/apikey) | Yes, one run of 10 images |
+| Gemini | Free daily allowance, or paid | A [Google AI Studio key](https://aistudio.google.com/apikey) | Yes, in two small runs |
 | ChatGPT | Paid | An OpenAI API key, billed separately from a ChatGPT plan | Not yet |
 | Claude | Paid | An Anthropic API key, billed separately from a Claude plan | Not yet |
 
