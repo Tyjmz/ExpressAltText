@@ -61,6 +61,8 @@ Choose which images and how many, then press **Start writing drafts**. You can c
 
 Approve a good draft, or edit it first. If one misses the point, send it back with a note, and the AI tries again in the next run. The picture at the top of this page shows this step.
 
+Reviewing a big batch? Mark every draft on the page with one button, then change the few that need it. Or decide for all waiting drafts at once: approve them, send them back with one note, or discard them. "Approve all" skips drafts without text and images whose alt text someone changed in the meantime.
+
 ### Reach a limit? Pick up where you left off
 
 Free and low-cost AI plans have limits. The run stops safely, tells you why and continues later, so your team can get on with other work.

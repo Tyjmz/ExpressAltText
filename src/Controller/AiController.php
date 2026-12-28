@@ -23,6 +23,8 @@ class AiController extends AbstractActionController
     const ROUTE = 'express-alt-text-ai';
     const PER_PAGE = 20;
     const MAX_RUN = 10000;
+    /** Seconds to spend on approving all drafts in one request. */
+    const BULK_SECONDS = 20;
     const REVIEWS = 'express_alt_text_reviews';
 
     private $api;
@@ -64,8 +66,11 @@ class AiController extends AbstractActionController
             }
             $cards[] = ['draft' => $draft, 'media' => $media];
         }
+        $asOf = gmdate('Y-m-d H:i:s');
         $run = $this->batch->activeRun() ?: $this->batch->latestRun();
         return new ViewModel([
+            'asOf' => $asOf,
+            'bulk' => $counts[$filter] > 1 ? $this->batch->bulkCounts($filter, $asOf) : null,
             'csrf' => $this->csrf(),
             'ready' => $this->aiSettings->isReady(),
             'ai' => $this->aiSettings->all(),
@@ -171,6 +176,7 @@ class AiController extends AbstractActionController
             return $this->back($query);
         }
         $entries = is_array($post['drafts'] ?? null) ? array_slice($post['drafts'], 0, self::PER_PAGE, true) : [];
+        $sharedNote = is_string($post['shared_note'] ?? null) ? mb_substr(trim($post['shared_note']), 0, 1000) : '';
         $done = ['approve' => 0, 'return' => 0, 'discard' => 0];
         $approved = [];
         $problems = [];
@@ -197,17 +203,13 @@ class AiController extends AbstractActionController
                 $approved[(string) $draft['media_id']] = ['date' => gmdate('c'), 'hash' => hash('sha256', $text)];
             } elseif ($decision === 'return') {
                 $note = is_string($entry['note'] ?? null) ? mb_substr(trim($entry['note']), 0, 1000) : '';
-                $this->batch->sendBack($draft, $note);
+                $this->batch->sendBack($draft, $note !== '' ? $note : $sharedNote);
             } else {
                 $this->batch->setStatus($draft, 'discarded');
             }
             $done[$decision]++;
         }
-        if ($approved) {
-            // Same record and fingerprint that the image editor uses.
-            $reviews = $this->settings->get(self::REVIEWS, []);
-            $this->settings->set(self::REVIEWS, $approved + (is_array($reviews) ? $reviews : []));
-        }
+        $this->markReviewed($approved);
         if (array_sum($done)) {
             $this->messenger()->addSuccess(sprintf(
                 '%d approved and saved, %d sent back, %d discarded.', // @translate
@@ -220,6 +222,93 @@ class AiController extends AbstractActionController
             $this->messenger()->addError($problem);
         }
         return $this->back($query);
+    }
+
+    /** One decision for every draft with the same status, on all pages. */
+    public function reviewAllAction()
+    {
+        $post = $this->params()->fromPost();
+        $status = $post['show'] ?? '';
+        $allowed = [
+            'ready' => ['approve', 'return', 'discard'], 'failed' => ['return', 'discard'], 'discarded' => ['return'],
+        ];
+        if (!is_string($status) || !isset($allowed[$status]) || !$this->isValidPost()) {
+            return $this->back();
+        }
+        $query = ['show' => $status];
+        $decision = $post['decision'] ?? '';
+        // AI text only goes live after a person says they have checked it.
+        if (!in_array($decision, $allowed[$status], true) || empty($post[$decision === 'approve' ? 'checked' : 'confirm'])) {
+            $this->messenger()->addWarning('Nothing was changed. Choose what to do and tick the box to confirm.'); // @translate
+            return $this->back($query);
+        }
+        $asOf = is_string($post['as_of'] ?? null) ? $post['as_of'] : '';
+        if (!preg_match('/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/', $asOf)
+            || $this->batch->bulkCounts($status, $asOf)['total'] !== (int) ($post['total'] ?? 0)) {
+            $this->messenger()->addError('The drafts changed since the page was loaded, so nothing was done. Please check the new number and try again.'); // @translate
+            return $this->back($query);
+        }
+        if ($decision === 'approve') {
+            $this->approveAll($asOf);
+        } elseif ($decision === 'return') {
+            $note = is_string($post['note'] ?? null) ? mb_substr(trim($post['note']), 0, 1000) : '';
+            $this->messenger()->addSuccess(sprintf('%d sent back. They will be redone in the next run.', // @translate
+                $this->batch->bulkSendBack($status, $asOf, $note)));
+        } else {
+            $this->messenger()->addSuccess(sprintf('%d discarded. You can still find them under Discarded.', // @translate
+                $this->batch->bulkDiscard($status, $asOf)));
+        }
+        return $this->back($query);
+    }
+
+    private function approveAll(string $asOf): void
+    {
+        $stopAt = microtime(true) + self::BULK_SECONDS;
+        $approved = [];
+        $changed = 0;
+        $failed = 0;
+        $unfinished = false;
+        foreach ($this->batch->bulkDrafts($asOf) as $draft) {
+            if (microtime(true) > $stopAt || $failed >= 5) {
+                $unfinished = true;
+                break;
+            }
+            // Never replace text that someone wrote after the draft was made.
+            if ((string) $draft['alt_text'] !== (string) $draft['original_alt']) {
+                $changed++;
+                continue;
+            }
+            $text = trim((string) $draft['draft_text']);
+            if ($this->approve($draft, $text) !== null) {
+                $failed++;
+                continue;
+            }
+            $approved[(string) $draft['media_id']] = ['date' => gmdate('c'), 'hash' => hash('sha256', $text)];
+        }
+        $this->markReviewed($approved);
+        $this->messenger()->addSuccess(sprintf('%d approved and saved.', count($approved))); // @translate
+        if ($changed) {
+            $this->messenger()->addWarning(sprintf('%d skipped, because someone changed the alt text after the draft was made. Please look at them one by one.', $changed)); // @translate
+        }
+        if ($failed) {
+            $this->messenger()->addError(sprintf('%d could not be saved. See the PHP error log.', $failed)); // @translate
+        }
+        if ($unfinished && $failed < 5) {
+            $this->messenger()->addWarning('There were too many to save at once. The rest are still here: approve all again to continue.'); // @translate
+        }
+        $empty = $this->batch->bulkCounts('ready', $asOf)['total'] - $changed - $failed;
+        if (!$unfinished && $empty > 0) {
+            $this->messenger()->addWarning(sprintf('%d left to review, because the AI wrote no text for them. It thinks they are only decorative.', $empty)); // @translate
+        }
+    }
+
+    /** Same record and fingerprint that the image editor uses. */
+    private function markReviewed(array $approved): void
+    {
+        if ($approved) {
+            $reviews = $this->settings->get(self::REVIEWS, []);
+            $this->settings->set(self::REVIEWS, $approved + (is_array($reviews) ? $reviews : []));
+        }
     }
 
     /** Save approved text to the media record. Returns the problem, if any. */

@@ -119,10 +119,53 @@ $titles = ['running' => 'Writing drafts', 'paused' => 'Paused', 'completed' => '
 <?php if (!$cards): ?>
 <p><?= ['ready' => 'No drafts are waiting for you.', 'returned' => 'Nothing has been sent back.', 'failed' => 'No failed images.', 'discarded' => 'No discarded drafts.'][$filter] ?></p>
 <?php else: ?>
+<?php if ($bulk && $filter !== 'returned'): $total = number_format($bulk['total']); ?>
+<details class="express-usage-help express-bulk">
+  <summary>Decide for all <?= $total ?> at once<?= $pages > 1 ? ', on every page' : '' ?></summary>
+  <form method="post" action="<?= $esc($aiUrl('review-all')) ?>" id="express-bulk-form">
+    <?= $token ?>
+    <input type="hidden" name="show" value="<?= $esc($filter) ?>">
+    <input type="hidden" name="as_of" value="<?= $esc($asOf) ?>">
+    <input type="hidden" name="total" value="<?= (int) $bulk['total'] ?>">
+    <fieldset class="express-choices">
+      <legend>What should happen to all <?= $total ?>?</legend>
+      <?php if ($filter === 'ready'): ?>
+      <label><input type="radio" name="decision" value="approve" required> <span><strong>Approve all.</strong> Puts the text on your site and marks every image as human reviewed.<?php if ($bulk['replacing']): ?> <?= number_format($bulk['replacing']) ?> of them already had alt text, which will be replaced.<?php endif; ?></span></label>
+      <?php endif; ?>
+      <label><input type="radio" name="decision" value="return" required> <span><strong><?= $filter === 'ready' ? 'Send all back.' : 'Try all again.' ?></strong> The AI writes them again in the next run.</span></label>
+      <?php if ($filter !== 'discarded'): ?>
+      <label><input type="radio" name="decision" value="discard" required> <span><strong>Discard all.</strong> Removes the drafts from this list. Alt text already on your site stays as it is.</span></label>
+      <?php endif; ?>
+    </fieldset>
+    <div class="express-field express-bulk-note">
+      <label for="express-bulk-note">What should the AI change in all of them? (optional, used when you send them back)</label>
+      <input type="text" id="express-bulk-note" name="note" maxlength="1000" placeholder="Start with the subject, not the type of picture">
+    </div>
+<?php $elsewhere = $pages > 1 ? ', including the ones on other pages' : ''; ?>
+    <?php if ($filter === 'ready'): ?><label class="express-inline" data-confirm="approve"><input type="checkbox" name="checked" value="1"> <span>To approve: I have checked all <?= $total ?> drafts against their images<?= $elsewhere ?></span></label><?php endif; ?>
+    <label class="express-inline" data-confirm="other"><input type="checkbox" name="confirm" value="1"> <span><?= $filter === 'ready' ? 'To send back or discard' : 'To confirm' ?>: yes, do this to all <?= $total ?> drafts<?= $elsewhere ?></span></label>
+    <div class="express-buttons"><button type="submit" class="express-button is-primary">Apply to all <?= $total ?></button></div>
+  </form>
+</details>
+<?php endif; ?>
 <form method="post" action="<?= $esc($aiUrl('review')) ?>" id="express-review-form">
 <?= $token ?>
 <input type="hidden" name="show" value="<?= $esc($filter) ?>">
 <input type="hidden" name="page" value="<?= (int) $page ?>">
+<?php if ($filter !== 'returned'): ?>
+<div class="express-mark" role="group" aria-labelledby="express-mark-label">
+  <strong id="express-mark-label">Mark all <?= count($cards) ?> on this page:</strong>
+  <?php if ($filter === 'ready'): ?><button type="button" class="express-button" data-mark="approve">Approve</button><?php endif; ?>
+  <button type="button" class="express-button" data-mark="return"><?= $filter === 'ready' ? 'Send back' : 'Try again' ?></button>
+  <?php if ($filter !== 'discarded'): ?><button type="button" class="express-button" data-mark="discard">Discard</button><?php endif; ?>
+  <button type="button" class="express-button" data-mark="">Decide later</button>
+  <span class="express-help">Nothing is saved until you press Apply decisions, so you can still change single ones.</span>
+  <div class="express-shared-note">
+    <label for="express-shared-note">What should the AI change in the ones you send back? (optional, used where you leave no other note)</label>
+    <input type="text" id="express-shared-note" name="shared_note" maxlength="1000" placeholder="Start with the subject, not the type of picture">
+  </div>
+</div>
+<?php endif; ?>
 <div class="express-list">
 <?php foreach ($cards as $card):
     $draft = $card['draft'];

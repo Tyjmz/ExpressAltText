@@ -59,6 +59,18 @@ body.express-alt-text .express-decision input{margin:0}
 body.express-alt-text .express-note{margin-top:.6rem}
 body.express-alt-text .express-note input{width:100%;box-sizing:border-box}
 body.express-alt-text.express-js .express-draft:not(.is-return) .express-note{display:none}
+body.express-alt-text .express-bulk summary{color:#174d86;cursor:pointer}
+body.express-alt-text .express-bulk summary::before{content:"\25B8" / "";display:inline-block;width:1.2em}
+body.express-alt-text .express-bulk[open] summary::before{content:"\25BE" / ""}
+body.express-alt-text .express-bulk .express-inline{font-weight:600}
+body.express-alt-text .express-bulk .express-inline.is-hidden{display:none}
+body.express-alt-text.express-js .express-bulk form:not(:has(input[value="return"]:checked)) .express-bulk-note{display:none}
+body.express-alt-text .express-mark{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:0 0 1rem}
+body.express-alt-text .express-mark .express-help{flex-basis:100%;margin:0}
+body.express-alt-text:not(.express-js) .express-mark>:not(.express-shared-note){display:none}
+body.express-alt-text .express-shared-note{flex-basis:100%}
+body.express-alt-text .express-shared-note input{width:100%;box-sizing:border-box}
+body.express-alt-text.express-js form:not(.has-return) .express-shared-note{display:none}
 body.express-alt-text .express-apply{position:sticky;bottom:0;z-index:5;border-top:1px solid #b9c3cc}
 
 @media (max-width:900px){body.express-alt-text .express-draft{grid-template-columns:minmax(0,1fr)}}

@@ -90,7 +90,7 @@ return [
                 'options' => [
                     'route' => '/admin/express-alt-text/ai[/:action]',
                     'constraints' => [
-                        'action' => 'index|status|start|control|review|settings',
+                        'action' => 'index|status|start|control|review|review-all|settings',
                     ],
                     'defaults' => [
                         'controller' => AiController::class,

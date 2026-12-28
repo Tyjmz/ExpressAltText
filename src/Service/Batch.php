@@ -424,6 +424,48 @@ class Batch
         );
     }
 
+    // Bulk decisions cover the drafts that were there when the page was loaded.
+
+    /** How many drafts that is, and how many would replace existing alt text. */
+    public function bulkCounts(string $status, string $asOf): array
+    {
+        $row = $this->connection->fetchAssociative(
+            "SELECT COUNT(*) AS total, COALESCE(SUM(TRIM(COALESCE(original_alt, '')) <> ''), 0) AS replacing FROM "
+            . self::DRAFTS . ' WHERE status = ? AND modified <= ?', [$status, $asOf]
+        );
+        return array_map('intval', $row);
+    }
+
+    /** The drafts to approve, each with the image's current alt text. Empty drafts are left out. */
+    public function bulkDrafts(string $asOf): array
+    {
+        return $this->connection->fetchAllAssociative(
+            'SELECT d.*, m.alt_text FROM ' . self::DRAFTS . ' d JOIN media m ON m.id = d.media_id'
+            . " WHERE d.status = 'ready' AND d.modified <= ? AND TRIM(COALESCE(d.draft_text, '')) <> '' ORDER BY d.id",
+            [$asOf]
+        );
+    }
+
+    public function bulkSendBack(string $status, string $asOf, string $note): int
+    {
+        // A failed image was never redone, so it keeps its earlier note.
+        return (int) $this->connection->executeStatement(
+            'UPDATE ' . self::DRAFTS . " SET status = 'returned', run_id = NULL, note = COALESCE(?, "
+            . ($status === 'failed' ? 'note' : 'NULL') . '),'
+            . ' rejected_text = COALESCE(draft_text, rejected_text), draft_text = NULL, error = NULL, modified = ?'
+            . ' WHERE status = ? AND modified <= ?',
+            [$note !== '' ? $note : null, self::now(), $status, $asOf]
+        );
+    }
+
+    public function bulkDiscard(string $status, string $asOf): int
+    {
+        return (int) $this->connection->executeStatement(
+            'UPDATE ' . self::DRAFTS . " SET status = 'discarded', modified = ? WHERE status = ? AND modified <= ?",
+            [self::now(), $status, $asOf]
+        );
+    }
+
     /** Remember that a person has now seen newer alt text for this image. */
     public function setOriginalAlt(int $draftId, string $alt): void
     {

@@ -14,6 +14,7 @@
     var cards = Array.prototype.slice.call(form.querySelectorAll('.express-draft'));
     var summary = document.getElementById('express-summary');
     var words = {approve: 'to approve', 'return': 'to send back', discard: 'to discard'};
+    var skipped = 0;
     var refresh = function () {
       var totals = {approve: 0, 'return': 0, discard: 0};
       cards.forEach(function (card) {
@@ -32,18 +33,50 @@
           count.classList.toggle('is-long', long);
         }
       });
+      form.classList.toggle('has-return', totals['return'] > 0);
       if (summary) {
         var parts = Object.keys(totals).filter(function (name) { return totals[name]; })
           .map(function (name) { return totals[name] + ' ' + words[name]; });
-        summary.textContent = parts.length ? parts.join(', ') : 'No decisions yet';
+        summary.textContent = (parts.length ? parts.join(', ') : 'No decisions yet')
+          + (skipped ? '. ' + skipped + ' without text not marked' : '');
       }
     };
-    form.addEventListener('input', function () { dirty = true; refresh(); });
+    form.addEventListener('input', function () { dirty = true; skipped = 0; refresh(); });
+    form.querySelectorAll('[data-mark]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        skipped = 0;
+        cards.forEach(function (card) {
+          var text = card.querySelector('textarea');
+          // There is nothing to approve when the AI wrote no text.
+          var empty = button.dataset.mark === 'approve' && text && !text.value.trim();
+          if (empty) skipped++;
+          var choice = card.querySelector('.express-decision input[value="' + (empty ? '' : button.dataset.mark) + '"]');
+          if (choice) choice.checked = true;
+        });
+        dirty = true;
+        refresh();
+      });
+    });
     form.addEventListener('submit', function () { dirty = false; });
     window.addEventListener('beforeunload', function (event) {
       if (dirty) { event.preventDefault(); event.returnValue = ''; }
     });
     refresh();
+  }
+
+  // Ask only for the confirmation that fits the chosen decision.
+  var bulk = document.getElementById('express-bulk-form');
+  if (bulk) {
+    var confirmFor = function () {
+      var chosen = bulk.querySelector('[name="decision"]:checked');
+      bulk.querySelectorAll('[data-confirm]').forEach(function (label) {
+        var show = !!chosen && (label.dataset.confirm === 'approve') === (chosen.value === 'approve');
+        label.classList.toggle('is-hidden', !show);
+        label.querySelector('input').required = show;
+      });
+    };
+    bulk.addEventListener('change', confirmFor);
+    confirmFor();
   }
 
   var run = document.getElementById('express-run');
