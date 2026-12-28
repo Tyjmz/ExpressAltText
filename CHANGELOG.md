@@ -2,6 +2,10 @@
 
 Detailed notes for versions before 1.2.0 are in this repository's history, in earlier copies of `README.md`.
 
+## 1.3.2 (December 2026)
+
+- Fixed: a run's image and failure counts shrank when its drafts were sent back or redone.
+
 ## 1.3.1 (December 2026)
 
 - The AI is told that collection images are almost never decorative. If you send back an image it called decorative, it is told to describe it.

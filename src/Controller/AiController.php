@@ -428,6 +428,7 @@ class AiController extends AbstractActionController
 
     private function progress(array $run): array
     {
+        $this->batch->saveResult((int) $run['id']); // For a run that ended before 1.3.2.
         $counts = $this->batch->runCounts((int) $run['id']);
         return $counts + [
             'id' => (int) $run['id'],

@@ -116,9 +116,23 @@ class Batch
         foreach ($rows as $status => $count) {
             $counts[$status] = (int) $count;
         }
-        $counts['total'] = array_sum($counts);
+        // Drafts leave the run when they are sent back or redone, so the
+        // totals come from the run itself. Runs from before 1.3.2 lack them.
+        $options = $this->run($runId)['options'] ?? [];
+        $counts['total'] = $options['total'] ?? array_sum($counts);
         $counts['done'] = $counts['total'] - $counts['queued'];
-        return $counts;
+        return ($options['result'] ?? []) + $counts;
+    }
+
+    /** Keep the totals of a run that is ending, whatever happens to its drafts later. */
+    public function saveResult(int $runId): void
+    {
+        $run = $this->run($runId);
+        if ($run && in_array($run['status'], ['completed', 'cancelled'], true) && !isset($run['options']['result'])) {
+            $counts = $this->runCounts($runId);
+            $run['options']['result'] = array_intersect_key($counts, ['total' => 0, 'done' => 0, 'failed' => 0]);
+            $this->connection->update(self::RUNS, ['options' => json_encode($run['options'])], ['id' => $runId]);
+        }
     }
 
     /**
@@ -170,7 +184,8 @@ class Batch
                 $now = self::now();
                 $this->connection->insert(self::RUNS, [
                     'owner_id' => $ownerId, 'status' => 'running', 'provider' => $provider, 'model' => $model,
-                    'options' => json_encode($options), 'token_cap' => $tokenCap, 'token_step' => $tokenCap,
+                    'options' => json_encode($options + ['total' => count($mediaIds)]),
+                    'token_cap' => $tokenCap, 'token_step' => $tokenCap,
                     'created' => $now, 'modified' => $now,
                 ]);
                 $runId = (int) $this->connection->lastInsertId();
@@ -276,6 +291,7 @@ class Batch
             . " WHERE id = ? AND status IN ('running', 'paused')",
             [self::now(), $runId]
         );
+        $this->saveResult($runId);
         $this->releaseQueued($runId);
     }
 
@@ -298,6 +314,7 @@ class Batch
             'UPDATE ' . self::RUNS . " SET status = 'completed', modified = ? WHERE id = ? AND status = 'running'",
             [self::now(), $runId]
         );
+        $this->saveResult($runId);
     }
 
     // Locks are held by the database connection, so a crashed job frees its own.
